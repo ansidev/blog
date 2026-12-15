@@ -1,6 +1,9 @@
 ---
+
 home: true
 layout: home
+title: Projects
+description: "Side projects and open-source tools built by ansidev."
 ---
 
 <script setup>

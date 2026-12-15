@@ -55,6 +55,49 @@ const skillManagerCliIcons = [
 
 const ogLocale = (lang: string) => (lang === 'vi' ? 'vi_VN' : lang.replace('-', '_'))
 
+// Listing routes get their title from their route params, never from the slug:
+// useSlug() is lossy (macOS -> macos, C# -> c-sharp, Thông báo -> thong-bao).
+// The four index shells (/categories, /tags, /archives, /projects) are absent on
+// purpose: they declare their own title/description as frontmatter.
+type DynamicListingRoute = {
+  readonly pattern: RegExp
+  readonly prefix: string
+  readonly param: 'name' | 'slug'
+  readonly describe: (value: string) => string
+}
+
+const dynamicListingRoutes: readonly DynamicListingRoute[] = [
+  {
+    pattern: /^categories\/(?!index\.md$)[^/]+\.md$/,
+    prefix: 'Category: ',
+    param: 'name',
+    describe: (name) => `Posts filed under ${name} on ansidev's blog.`,
+  },
+  {
+    pattern: /^tags\/(?!index\.md$)[^/]+\.md$/,
+    prefix: 'Tag: ',
+    param: 'name',
+    describe: (name) => `Posts tagged ${name} on ansidev's blog.`,
+  },
+  {
+    pattern: /^archives\/(?!index\.md$)[^/]+\.md$/,
+    prefix: 'Archives: ',
+    param: 'slug',
+    describe: (year) => `Posts published in ${year} on ansidev's blog.`,
+  },
+  {
+    pattern: /^projects-by-tech\/(?!index\.md$)[^/]+\.md$/,
+    prefix: 'Projects: ',
+    param: 'name',
+    describe: (name) => `Open-source projects built with ${name}.`,
+  },
+]
+
+const listingParam = (params: Record<string, unknown> | undefined, key: 'name' | 'slug'): string | undefined => {
+  const value = params?.[key]
+  return typeof value === 'string' && value.length > 0 ? value : undefined
+}
+
 const firstParagraph = (html: string, max = 160): string => {
   const match = html.match(/<p>([\s\S]*?)<\/p>/)
   if (!match) return ''
@@ -264,6 +307,15 @@ export default defineWithDefaultThemeConfig({
           const lastmod = pageDates.get(item.url.replace(/\.html$/, '').replace(/\/$/, ''))
           return lastmod ? { ...item, lastmod } : item
         }),
+  },
+  transformPageData: (pageData) => {
+    const route = dynamicListingRoutes.find((candidate) => candidate.pattern.test(pageData.relativePath))
+    // Authored titles always win, whatever the route looks like.
+    const authoredTitle = pageData.frontmatter.title
+    if (!route || (typeof authoredTitle === 'string' && authoredTitle.length > 0)) return
+    const value = listingParam(pageData.params, route.param)
+    if (!value) return
+    return { title: `${route.prefix}${value}`, description: route.describe(value) }
   },
   transformHead: ({ pageData, title, description, content }) => {
     if (pageData.isNotFound) return [['meta', { name: 'robots', content: 'noindex' }]] as HeadConfig[]

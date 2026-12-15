@@ -1,0 +1,21 @@
+{
+  "name": "listing-page-titles",
+  "created_at": "2026-12-15T03:43:49Z",
+  "updated_at": "2026-12-15T04:12:05Z",
+  "phase": "tasks-generated",
+  "language": "en",
+  "approvals": {
+    "requirements": {
+      "generated": true,
+      "approved": true
+    },
+    "design": {
+      "generated": true,
+      "approved": true
+    },
+    "tasks": {
+      "generated": true,
+      "approved": true
+    }
+  }
+}

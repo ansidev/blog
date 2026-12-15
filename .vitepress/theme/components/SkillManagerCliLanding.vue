@@ -4,7 +4,8 @@ import { nextTick, onBeforeUnmount, ref } from 'vue'
 const GITHUB_URL = 'https://github.com/ansidev/skill-manager-cli'
 const RELEASES_URL = 'https://github.com/ansidev/skill-manager-cli/releases'
 const LICENSE_URL = 'https://github.com/ansidev/skill-manager-cli/blob/main/LICENSE'
-const BREW_SETUP = 'brew tap ansidev/skill-manager-cli https://github.com/ansidev/skill-manager-cli\nbrew trust --formula ansidev/skill-manager-cli/skill-manager-cli\nbrew install skill-manager-cli'
+const BREW_SETUP =
+  'brew tap ansidev/skill-manager-cli https://github.com/ansidev/skill-manager-cli\nbrew trust --formula ansidev/skill-manager-cli/skill-manager-cli\nbrew install skill-manager-cli'
 
 const steps = [
   {
