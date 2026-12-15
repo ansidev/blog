@@ -1,6 +1,9 @@
 ---
+
 home: true
 layout: home
+title: Archives
+description: "Browse posts by publication year on ansidev's blog."
 ---
 
 <script setup>

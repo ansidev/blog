@@ -1,4 +1,4 @@
-import { useMarkdownFrontmatterRoute } from '@ansidev-oss/vitepress-theme-ansidev/composables'
+import { useTermRoutes } from '../../.vitepress/lib/terms'
 
-// projects-by-tech/[slug].paths.js
-export default useMarkdownFrontmatterRoute('content/projects/**/!(index).md', 'techs')
+// projects-by-tech/[slug].paths.ts
+export default useTermRoutes('content/projects/**/!(index).md', 'techs')

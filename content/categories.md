@@ -1,6 +1,9 @@
 ---
+
 home: true
 layout: home
+title: Categories
+description: "Browse posts by category on ansidev's blog."
 ---
 
 <script setup>
