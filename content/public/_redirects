@@ -1,0 +1,36 @@
+# Redirect legacy blog-v1 (VuePress) post URLs to blog-v3.
+#
+# blog-v1 served posts as /posts/<filename>.html; blog-v3 serves them as
+# /posts/<filename> (cleanUrls). Legacy host blog-v1.ansidev.xyz is 301'd to
+# https://ansidev.xyz at the Cloudflare edge, preserving the path.
+#
+# Rules are explicit literal paths on purpose: Netlify placeholders match a
+# final segment *including* its extension, so "/posts/:slug.html" also matches
+# clean URLs and never substitutes reliably. Targets are relative so the same
+# file works on the staging alias and in production.
+
+# Content that now lives outside /posts
+/posts/2019-02-07-legoiv-power-tool.html                              /projects/legoiv-power-tool     301!
+/posts/2019-06-25-the-new-blog.html                                   /projects/ansidev-dot-xyz-v0    301!
+
+# Never migrated to blog-v3
+/posts/flutter-cheatsheet.html                                        /                               301!
+
+# Posts that kept their filename in blog-v3
+/posts/2019-05-20-hello-world-again.html                              /posts/2019-05-20-hello-world-again                              301!
+/posts/2019-06-22-chuyen-thanh-toan-bang-airpay.html                  /posts/2019-06-22-chuyen-thanh-toan-bang-airpay                  301!
+/posts/2019-09-12-long-time-no-see-java.html                          /posts/2019-09-12-long-time-no-see-java                          301!
+/posts/2019-09-28-how-to-change-character-set-and-collation-setting-mariadb-mysql-docker.html /posts/2019-09-28-how-to-change-character-set-and-collation-setting-mariadb-mysql-docker 301!
+/posts/2021-01-28-khac-phuc-loi-is-damaged-and-can-t-be-opened-tren-mac-os.html             /posts/2021-01-28-khac-phuc-loi-is-damaged-and-can-t-be-opened-tren-mac-os             301!
+/posts/2021-02-06-thay-doi-theme-trong-alacritty.html                 /posts/2021-02-06-thay-doi-theme-trong-alacritty                 301!
+/posts/2021-02-09-xac-dinh-bien-duoc-khai-bao-o-dau-unix-system.html  /posts/2021-02-09-xac-dinh-bien-duoc-khai-bao-o-dau-unix-system  301!
+/posts/2021-02-27-vuepress-build-cannot-find-dist-manifest-client-json.html /posts/2021-02-27-vuepress-build-cannot-find-dist-manifest-client-json 301!
+/posts/2021-03-04-kiem-tra-xem-prop-co-duoc-truyen-gia-tri-hay-khong-trong-vue.html /posts/2021-03-04-kiem-tra-xem-prop-co-duoc-truyen-gia-tri-hay-khong-trong-vue 301!
+/posts/2021-03-05-cach-khac-phuc-loi-failed-to-append-child-on-node.html /posts/2021-03-05-cach-khac-phuc-loi-failed-to-append-child-on-node 301!
+/posts/2021-03-31-mysql-list-all-tables-contain-specific-column-name.html /posts/2021-03-31-mysql-list-all-tables-contain-specific-column-name 301!
+/posts/2021-04-23-force-ssh-client-to-use-given-private-key-identity-file.html /posts/2021-04-23-force-ssh-client-to-use-given-private-key-identity-file 301!
+/posts/2021-04-30-application-dont-show-up-in-spotlight.html         /posts/2021-04-30-application-dont-show-up-in-spotlight         301!
+/posts/2021-04-30-move-to-trash-cli-on-macos.html                    /posts/2021-04-30-move-to-trash-cli-on-macos                    301!
+
+# Legacy blog-v1 about page
+/about-me.html                                                       /about                          301!
