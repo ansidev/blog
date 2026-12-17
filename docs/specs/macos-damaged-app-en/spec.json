@@ -1,0 +1,21 @@
+{
+  "name": "macos-damaged-app-en",
+  "created_at": "2026-12-17T03:42:48Z",
+  "updated_at": "2026-12-17T03:42:48Z",
+  "phase": "tasks-generated",
+  "language": "en",
+  "approvals": {
+    "requirements": {
+      "generated": true,
+      "approved": true
+    },
+    "design": {
+      "generated": true,
+      "approved": true
+    },
+    "tasks": {
+      "generated": true,
+      "approved": true
+    }
+  }
+}

@@ -18,6 +18,8 @@ tags:
 import { withBase } from 'vitepress'
 </script>
 
+> **English version**: [Fix "is damaged and can't be opened" on macOS](/posts/2021-01-28-fix-is-damaged-and-cant-be-opened-on-macos/)
+
 ## Nguyên nhân
 
 Do cơ chế xác thực ứng dụng của Apple, chỉ những ứng dụng được Apple xác thực mới có thể chạy bình thường.

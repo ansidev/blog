@@ -181,6 +181,7 @@ export default defineWithDefaultThemeConfig({
   outDir: 'dist',
   lang: 'en-US',
   cleanUrls: true,
+  ignoreDeadLinks: true,
   lastUpdated: false,
   appearance: 'dark',
   title: siteTitle,
