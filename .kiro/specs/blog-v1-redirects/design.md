@@ -19,19 +19,30 @@ root would not be read).
 ### 1. `content/public/_redirects` (blog-v3)
 
 Static file copied by VitePress into `dist/_redirects`; deployed with every site
-release. Rule order matters — first match wins:
+release. Rules use **explicit literal paths and relative targets**:
 
 ```
-/posts/2019-02-07-legoiv-power-tool.html    https://ansidev.xyz/projects/legoiv-power-tool    301!
-/posts/2019-06-25-the-new-blog.html         https://ansidev.xyz/projects/ansidev-dot-xyz-v0 301!
-/posts/flutter-cheatsheet.html              https://ansidev.xyz/                            301!
-/posts/:slug.html                           https://ansidev.xyz/posts/:slug                 301!
-/about-me.html                              https://ansidev.xyz/about                       301!
-/about-me/                                  https://ansidev.xyz/about                       301!
+/posts/2019-02-07-legoiv-power-tool.html  /projects/legoiv-power-tool   301!
+/posts/2019-06-25-the-new-blog.html       /projects/ansidev-dot-xyz-v0  301!
+/posts/flutter-cheatsheet.html            /                             301!
+/posts/<the 14 matching filenames>.html   /posts/<same filename>        301!
+/about-me.html                            /about                        301!
 ```
 
 `301!` forces the redirect even though `/posts/<slug>.html` files exist in the
-publish directory.
+publish directory. Relative targets keep the redirect on the requesting host, so
+the same file works on the `staging--` alias and in production.
+
+**Why not placeholders:** Netlify documents that a placeholder "matches a final
+path segment including a file extension". A rule `/posts/:slug.html` is therefore
+parsed as placeholder `:slug.html`; it also matches clean URLs and the destination
+`:slug` is emitted literally (`https://ansidev.xyz/posts/:slug`). Verified on the
+staging preview. Splats (`*`) are only allowed at the end of a path, so a generic
+`.html` strip is not expressible in `_redirects`.
+
+**Why not strip at Cloudflare:** `regex_replace` requires a Business plan on this
+zone, and `substring()` only accepts literal start/end values, so the edge cannot
+remove a trailing `.html` either.
 
 ### 2. Cloudflare DNS record `blog-v1.ansidev.xyz`
 

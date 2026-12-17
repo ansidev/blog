@@ -31,8 +31,10 @@ Retire the `blog-v1.ansidev.xyz` host and route its traffic to blog-v3:
    DNS record becomes a proxied dummy `A 192.0.2.1`, so no origin (Render) is
    involved and no Netlify domain alias is needed.
 2. **blog-v3 `_redirects`** (Netlify publish dir, committed in `content/public/`)
-   performs the path mapping:
-   - `/posts/:slug.html` → `https://ansidev.xyz/posts/:slug` (strip `.html`)
+   performs the path mapping with explicit literal rules (Netlify placeholders
+   cannot strip a suffix; a generic `/posts/:slug.html` rule matches clean URLs
+   too and emits a literal `:slug`):
+   - the 14 matching legacy posts, each `/posts/<filename>.html` → `/posts/<filename>`
    - two explicit project-page mappings (legoiv, the-new-blog)
    - `flutter-cheatsheet` → home
    - `/about-me.html`, `/about-me/` → `/about`

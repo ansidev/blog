@@ -22,7 +22,9 @@ legacy host or directly), the **Redirect System** shall respond with HTTP 301 to
 ### Acceptance criteria
 
 - `/posts/2021-04-23-force-ssh-client-to-use-given-private-key-identity-file.html` → `301 /posts/2021-04-23-force-ssh-client-to-use-given-private-key-identity-file`
-- Clean URLs (`/posts/<slug>`) are unaffected (no redirect loop).
+- The 14 matching legacy filenames are enumerated explicitly; no pattern rule is used.
+- Clean URLs (`/posts/<slug>`) and unrelated `/posts/*.html` paths are unaffected:
+  clean URLs return 200, unknown `.html` paths return 404.
 
 ## Requirement 3: Unmigrated blog-v1 posts resolve to their new location
 
