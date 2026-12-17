@@ -1,0 +1,20 @@
+# Redirect legacy blog-v1 (VuePress) URLs to blog-v3 clean URLs.
+#
+# blog-v1 served posts as /posts/<filename>.html; blog-v3 serves them as
+# /posts/<filename> (cleanUrls). The legacy host blog-v1.ansidev.xyz is 301'd
+# to https://ansidev.xyz at the Cloudflare edge, preserving the path.
+
+# blog-v1 posts whose content now lives outside /posts
+/posts/2019-02-07-legoiv-power-tool.html    https://ansidev.xyz/projects/legoiv-power-tool       301!
+/posts/2019-06-25-the-new-blog.html         https://ansidev.xyz/projects/ansidev-dot-xyz-v0    301!
+
+# no blog-v3 equivalent
+/posts/flutter-cheatsheet.html              https://ansidev.xyz/    301!
+
+# Strip .html from legacy /posts/<slug>.html URLs (must come last so the
+# explicit rules above win)
+/posts/:slug.html    https://ansidev.xyz/posts/:slug    301!
+
+# Legacy blog-v1 about page
+/about-me.html    https://ansidev.xyz/about    301!
+/about-me/        https://ansidev.xyz/about    301!
