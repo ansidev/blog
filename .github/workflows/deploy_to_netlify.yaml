@@ -113,7 +113,7 @@ jobs:
           node-version: 24
           package-manager: pnpm
           output-dir: ${{ env.OUTPUT_DIR }}
-          skip-test: true
+          skip-test: false
 
       - name: Deploy
         id: deploy
