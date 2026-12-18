@@ -1,6 +1,7 @@
 ---
 type: post
 title: How to change character set and collation setting MariaDB/MySQL Docker?
+description: "How to set the MariaDB/MySQL Docker character set and collation via a config file mounted into the container."
 date: 2019-09-28T23:39:24+07:00
 author: ansidev
 gravatar: a2ac3c4477e717c7fa15041d907e71fd

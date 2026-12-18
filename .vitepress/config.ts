@@ -32,7 +32,7 @@ const authorSameAs = [
 ]
 const ogImage = `${siteURL}/pwa-512x512.png`
 // Thin listing pages: keep them crawlable for link discovery, but out of the index and sitemap.
-const noindexPrefixes = ['tags/', 'projects-by-tech/']
+const noindexPrefixes = ['tags/', 'projects-by-tech/', 'categories/', 'archives/']
 const isNoindex = (relativePath: string) => noindexPrefixes.some((prefix) => relativePath.startsWith(prefix))
 
 // relativePath -> clean path ('' for home, 'posts/foo' otherwise)
@@ -324,10 +324,12 @@ export default defineWithDefaultThemeConfig({
     const { relativePath, frontmatter } = pageData
     const url = toPageUrl(relativePath)
     const isPost = frontmatter.type === 'post'
+    const isProject = frontmatter.type === 'project'
     const isHome = relativePath === 'index.md'
     const pageDescription =
       (frontmatter.description as string | undefined) ||
-      (isPost ? firstParagraph(content) : '') ||
+      (isPost || isProject ? firstParagraph(content) : '') ||
+      (isProject && typeof frontmatter.title === 'string' ? frontmatter.title : '') ||
       description ||
       siteDescription
     const date = frontmatter.date ? new Date(frontmatter.date as string).toISOString() : undefined

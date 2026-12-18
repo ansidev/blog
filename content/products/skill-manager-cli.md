@@ -3,7 +3,7 @@ home: true
 layout: home
 markdownStyles: false
 type: page
-title: skill-manager-cli
+title: skill-manager-cli — agent skills manager
 navTitle: skill-manager-cli
 navLogo: /imgs/skill-manager-cli/logo.svg
 navFavicon: /imgs/skill-manager-cli
