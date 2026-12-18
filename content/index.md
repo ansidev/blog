@@ -2,6 +2,7 @@
 home: true
 layout: home
 title: "ansidev's blog – Notes on code, tools and shipping software"
+description: "ansidev's blog: practical notes on code, DevOps and shipping software, plus the open-source tools and side projects built along the way."
 # No site-title suffix on the homepage: the title already starts with the site name.
 titleTemplate: false
 ---

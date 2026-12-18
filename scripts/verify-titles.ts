@@ -21,9 +21,10 @@ const INDEX_TERM_LINKS: Record<string, string[]> = {
   'tags.html': ['/tags/ssh', '/tags/makefile'],
   'categories.html': ['/categories/thong-bao'],
 }
-// Pre-existing duplicate titles outside this issue's boundary (product landing
-// pages vs project pages). Recorded so the check cannot silently grow.
-const KNOWN_DUPLICATE_TITLES = new Set(['Resume CLI', 'skill-manager-cli'])
+// The site-wide fallback description from `.vitepress/config.ts`; an indexed page
+// should never inherit it.
+const SITE_DESCRIPTION =
+  'Personal blog of Le Minh Tri (ansidev): notes on code, tools and shipping software — practical tips and tricks, DevOps notes, and the side projects built along the way.'
 
 const failures: string[] = []
 const fail = (message: string) => failures.push(message)
@@ -50,6 +51,8 @@ const metaContent = (html: string, key: string, value: string): string => {
   const match = headOf(html).match(new RegExp(`<meta ${key}="${value}" content="([^"]*)"`))
   return match ? match[1] : ''
 }
+
+const robotsOf = (html: string): string => metaContent(html, 'name', 'robots')
 
 const h1Text = (html: string): string => {
   const match = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)
@@ -179,16 +182,53 @@ for (const [path, links] of Object.entries(INDEX_TERM_LINKS)) {
   }
 }
 
-// Report.
-const duplicates = new Map<string, string[]>()
-for (const page of pages) {
-  if (KNOWN_DUPLICATE_TITLES.has(stem(page.title))) continue
-  const bucket = duplicates.get(page.title) ?? []
-  bucket.push(page.path)
-  duplicates.set(page.title, bucket)
+// 6: no two indexed pages share a document title, with no exemption.
+const indexedPages = pages.filter((page) => !robotsOf(page.html).startsWith('noindex'))
+const titleOwners = new Map<string, string>()
+for (const page of indexedPages) {
+  const previous = titleOwners.get(page.title)
+  if (previous) fail(`duplicate document title ${JSON.stringify(page.title)}: ${previous} and ${page.path}`)
+  else titleOwners.set(page.title, page.path)
 }
-for (const [title, paths] of duplicates) {
-  if (paths.length > 1) fail(`duplicate document title ${JSON.stringify(title)}: ${paths.join(', ')}`)
+
+// 3, 4: indexed pages carry unique, non-fallback descriptions mirrored in social metadata.
+const descriptionOwners = new Map<string, string>()
+for (const page of indexedPages) {
+  const description = metaContent(page.html, 'name', 'description')
+  if (!description) {
+    fail(`${page.path}: missing meta description`)
+    continue
+  }
+  if (description === SITE_DESCRIPTION) fail(`${page.path}: meta description is the site fallback`)
+  const previous = descriptionOwners.get(description)
+  if (previous) fail(`duplicate meta description ${JSON.stringify(description)}: ${previous} and ${page.path}`)
+  else descriptionOwners.set(description, page.path)
+  const ogDescription = metaContent(page.html, 'property', 'og:description')
+  if (ogDescription !== description)
+    fail(`${page.path}: og:description ${JSON.stringify(ogDescription)} !== meta description`)
+  const twitterDescription = metaContent(page.html, 'name', 'twitter:description')
+  if (twitterDescription !== description)
+    fail(`${page.path}: twitter:description ${JSON.stringify(twitterDescription)} !== meta description`)
+}
+
+// 7, 8: thin category/archive pages stay crawlable but noindex and out of the sitemap.
+for (const page of pages) {
+  if (!/^(categories|archives)\/[^/]+\.html$/.test(page.path)) continue
+  const robots = robotsOf(page.html)
+  if (robots !== 'noindex,follow') fail(`${page.path}: robots ${JSON.stringify(robots)} !== "noindex,follow"`)
+}
+for (const shell of ['categories.html', 'archives.html']) {
+  const page = pages.find((candidate) => candidate.path === shell)
+  if (!page) {
+    fail(`${shell}: expected index page was not generated`)
+    continue
+  }
+  if (robotsOf(page.html).startsWith('noindex')) fail(`${shell}: index shell must stay indexable`)
+}
+const sitemap = read(join(DIST, 'sitemap.xml'))
+for (const match of sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)) {
+  if (/\/categories\/|\/archives\//.test(match[1]))
+    fail(`sitemap contains thin listing URL ${JSON.stringify(match[1])}`)
 }
 
 if (failures.length > 0) {
@@ -196,4 +236,6 @@ if (failures.length > 0) {
   for (const failure of failures) console.error(`  - ${failure}`)
   process.exit(1)
 }
-console.log(`verify-titles: ${listingPages.length} listing pages and ${pages.length} pages total verified`)
+console.log(
+  `verify-titles: ${listingPages.length} listing pages, ${indexedPages.length} indexed pages and ${pages.length} pages total verified`,
+)

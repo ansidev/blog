@@ -3,7 +3,7 @@ home: true
 layout: home
 markdownStyles: false
 type: page
-title: Resume CLI
+title: Resume CLI — PDF and HTML resume generator
 navTitle: Resume CLI
 navLogo: /imgs/resume-cli/logo.svg
 navFavicon: /imgs/resume-cli

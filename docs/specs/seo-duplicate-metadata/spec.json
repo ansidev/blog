@@ -1,0 +1,21 @@
+{
+  "name": "seo-duplicate-metadata",
+  "created_at": "2026-12-18T02:17:12Z",
+  "updated_at": "2026-12-18T02:17:12Z",
+  "phase": "tasks-generated",
+  "language": "en",
+  "approvals": {
+    "requirements": {
+      "generated": true,
+      "approved": true
+    },
+    "design": {
+      "generated": true,
+      "approved": true
+    },
+    "tasks": {
+      "generated": true,
+      "approved": true
+    }
+  }
+}
