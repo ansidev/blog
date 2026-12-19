@@ -2,7 +2,7 @@
 layout: doc
 outline: deep
 type: post
-title: How to create a dynamic help command for Makefile?
+title: Makefile dynamic help command
 date: 2026-10-28T11:00:00+07:00
 author: ansidev
 gravatar: a2ac3c4477e717c7fa15041d907e71fd

@@ -2,7 +2,7 @@
 layout: doc
 outline: deep
 type: post
-title: SSH from a non-admin Windows machine to a remote Mac with cloudflared and PuTTY
+title: SSH Windows to Mac via cloudflared + PuTTY
 date: 2026-11-18T09:00:00+07:00
 author: ansidev
 gravatar: a2ac3c4477e717c7fa15041d907e71fd

@@ -1,7 +1,7 @@
 ---
 type: post
 lang: vi
-title: Xác định biến được khai báo ở đâu (*nix system)
+title: Xác định biến khai báo ở đâu (*nix)
 date: 2021-02-09T19:08:12+07:00
 author: ansidev
 gravatar: a2ac3c4477e717c7fa15041d907e71fd

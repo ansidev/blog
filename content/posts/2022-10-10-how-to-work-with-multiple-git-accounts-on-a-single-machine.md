@@ -1,6 +1,6 @@
 ---
 type: post
-title: How to work with multiple git accounts on a single machine?
+title: Multiple git accounts on one machine
 date: 2022-10-10T15:29:35+07:00
 author: ansidev
 gravatar: a2ac3c4477e717c7fa15041d907e71fd

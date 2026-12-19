@@ -1,6 +1,6 @@
 ---
 type: post
-title: How to debug interactive Go CLI command using VSCode?
+title: Interactive Go CLI debugging with VSCode
 date: 2023-01-25T15:50:51+07:00
 author: ansidev
 gravatar: a2ac3c4477e717c7fa15041d907e71fd

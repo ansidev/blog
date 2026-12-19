@@ -1,6 +1,6 @@
 ---
 type: post
-title: How to take a screenshot on macOS without the drop shadow?
+title: macOS screenshot without drop shadow
 date: 2023-02-17T21:12:43+07:00
 author: ansidev
 gravatar: a2ac3c4477e717c7fa15041d907e71fd

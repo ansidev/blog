@@ -1,6 +1,6 @@
 ---
 type: post
-title: How to generate the public key in another format from SSH private key?
+title: SSH public key in another format
 date: 2022-11-12T15:45:13+07:00
 author: ansidev
 gravatar: a2ac3c4477e717c7fa15041d907e71fd

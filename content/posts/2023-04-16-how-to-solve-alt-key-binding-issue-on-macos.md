@@ -1,6 +1,6 @@
 ---
 type: post
-title: How to solve Alt key binding issue on macOS?
+title: Alt key binding issue on macOS
 date: 2023-04-16T09:40:48+07:00
 author: ansidev
 gravatar: a2ac3c4477e717c7fa15041d907e71fd

@@ -1,6 +1,6 @@
 ---
 type: post
-title: How to set GitHub job environment dynamically?
+title: Dynamic GitHub job environment
 date: 2023-02-28T17:13:57+07:00
 author: ansidev
 gravatar: a2ac3c4477e717c7fa15041d907e71fd

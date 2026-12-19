@@ -2,7 +2,7 @@
 layout: doc
 outline: deep
 type: post
-title: How to publish releases of a private GitHub repository to a public repository?
+title: Publish private GitHub releases publicly
 date: 2026-10-28T10:00:00+07:00
 author: ansidev
 gravatar: a2ac3c4477e717c7fa15041d907e71fd
