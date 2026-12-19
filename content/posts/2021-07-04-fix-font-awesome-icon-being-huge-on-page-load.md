@@ -1,6 +1,6 @@
 ---
 type: post
-title: Fix FontAwesome icons being huge on page load
+title: FontAwesome icons huge on page load
 date: 2021-04-30T16:44:15+07:00
 author: ansidev
 gravatar: a2ac3c4477e717c7fa15041d907e71fd

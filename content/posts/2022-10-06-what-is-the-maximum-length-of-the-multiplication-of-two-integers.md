@@ -1,6 +1,6 @@
 ---
 type: post
-title: What is the maximum length of the multiplication of two integers?
+title: Maximum product length of two integers
 date: 2022-10-06T22:43:15+07:00
 author: ansidev
 gravatar: a2ac3c4477e717c7fa15041d907e71fd

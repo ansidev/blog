@@ -1,6 +1,6 @@
 ---
 type: post
-title: The difference between `solve` and `resolve`
+title: Difference between solve and resolve
 date: 2022-08-24T15:06:50+07:00
 author: ansidev
 gravatar: a2ac3c4477e717c7fa15041d907e71fd

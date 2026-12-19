@@ -1,6 +1,6 @@
 ---
 type: post
-title: How to fix "__dirname is not defined in ES module scope" in JS
+title: __dirname not defined in ES modules
 date: 2022-11-05T00:45:15+07:00
 author: ansidev
 gravatar: a2ac3c4477e717c7fa15041d907e71fd

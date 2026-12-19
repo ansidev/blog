@@ -64,6 +64,14 @@ const suffixOf = (titles: string[]): string => {
   return sample ? sample.slice(sample.indexOf(' | ')) : ''
 }
 
+const HTML_ENTITIES: Record<string, string> = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>' }
+const decodeHtmlEntities = (value: string): string =>
+  value.replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/g, (entity, code: string) => {
+    if (code.startsWith('#x') || code.startsWith('#X')) return String.fromCodePoint(Number.parseInt(code.slice(2), 16))
+    if (code.startsWith('#')) return String.fromCodePoint(Number.parseInt(code.slice(1), 10))
+    return HTML_ENTITIES[code] ?? entity
+  })
+
 const LISTING_GROUP = /^(categories|tags|archives|projects-by-tech)\/([^/]+)\.html$/
 const PREFIX: Record<string, string> = {
   categories: 'Category: ',
@@ -117,6 +125,22 @@ for (const page of listingPages) {
   if (group === 'archives' && name !== slug)
     fail(`${page.path}: archive title ${JSON.stringify(name)} !== year ${slug}`)
   if (page.title.length > 60) fail(`${page.path}: title is ${page.title.length} chars (> 60)`)
+}
+
+// 5: post pages must carry a non-empty, non-bare, within-budget document title.
+const postPages = pages.filter((page) => page.path.startsWith('posts/'))
+for (const page of postPages) {
+  const title = decodeHtmlEntities(page.title)
+  if (!title) {
+    fail(`${page.path}: empty <title>`)
+    continue
+  }
+  if (stem(title) === siteTitle) {
+    fail(`${page.path}: title is the bare site title`)
+    continue
+  }
+  const length = [...title].length
+  if (length > 60) fail(`${page.path}: title is ${length} chars (> 60)`)
 }
 
 // Anchors: authored spellings must survive where the slug is lossy.
@@ -237,5 +261,5 @@ if (failures.length > 0) {
   process.exit(1)
 }
 console.log(
-  `verify-titles: ${listingPages.length} listing pages, ${indexedPages.length} indexed pages and ${pages.length} pages total verified`,
+  `verify-titles: ${listingPages.length} listing pages, ${postPages.length} post pages, ${indexedPages.length} indexed pages and ${pages.length} pages total verified`,
 )

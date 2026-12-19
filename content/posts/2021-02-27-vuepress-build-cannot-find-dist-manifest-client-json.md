@@ -1,7 +1,7 @@
 ---
 type: post
 lang: vi
-title: Lỗi không tìm thấy file manifest/client.json khi build project VuePress
+title: VuePress lỗi thiếu manifest/client.json
 date: 2021-02-27T13:14:13+07:00
 author: ansidev
 gravatar: a2ac3c4477e717c7fa15041d907e71fd

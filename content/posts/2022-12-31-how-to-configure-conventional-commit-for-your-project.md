@@ -1,6 +1,6 @@
 ---
 type: post
-title: How to configure conventional commit for your project?
+title: Conventional commits for a project
 date: 2022-12-31T20:55:39+07:00
 author: ansidev
 gravatar: a2ac3c4477e717c7fa15041d907e71fd

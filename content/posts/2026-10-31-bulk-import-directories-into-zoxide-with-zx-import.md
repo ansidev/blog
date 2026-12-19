@@ -2,7 +2,7 @@
 layout: doc
 outline: deep
 type: post
-title: Bulk-import directories into zoxide with zx-import
+title: "zoxide: bulk-import directories"
 date: 2026-10-31T16:30:00+07:00
 author: ansidev
 gravatar: a2ac3c4477e717c7fa15041d907e71fd

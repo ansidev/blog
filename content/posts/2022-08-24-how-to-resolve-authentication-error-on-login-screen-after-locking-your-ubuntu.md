@@ -1,6 +1,6 @@
 ---
 type: post
-title: How to resolve "Authentication error" on login screen after locking your Ubuntu?
+title: Ubuntu authentication error after lock
 date: 2022-08-24T15:41:10+07:00
 author: ansidev
 gravatar: a2ac3c4477e717c7fa15041d907e71fd

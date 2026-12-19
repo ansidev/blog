@@ -1,6 +1,6 @@
 ---
 type: post
-title: Why shell commands in makefile usually start with at symbol?
+title: "Makefile: why shell commands start with @"
 date: 2022-04-02T21:00:00+07:00
 author: ansidev
 gravatar: a2ac3c4477e717c7fa15041d907e71fd

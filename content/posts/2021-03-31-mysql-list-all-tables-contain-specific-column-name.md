@@ -1,6 +1,6 @@
 ---
 type: post
-title: MySQL - How to list all tables that contain a specific column name?
+title: "MySQL: list tables with a specific column"
 date: 2021-03-31T01:22:32+07:00
 author: ansidev
 gravatar: a2ac3c4477e717c7fa15041d907e71fd

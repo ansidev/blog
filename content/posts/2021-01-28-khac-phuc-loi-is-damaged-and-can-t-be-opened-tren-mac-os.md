@@ -2,7 +2,7 @@
 outline: deep
 type: post
 lang: vi
-title: Khắc phục lỗi "is damaged and can't be opened" trên macOS
+title: macOS lỗi is damaged and can't be opened
 date: 2021-01-28T18:11:54+07:00
 author: ansidev
 gravatar: a2ac3c4477e717c7fa15041d907e71fd

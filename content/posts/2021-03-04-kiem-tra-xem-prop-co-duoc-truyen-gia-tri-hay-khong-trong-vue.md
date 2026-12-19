@@ -1,7 +1,7 @@
 ---
 type: post
 lang: vi
-title: Kiểm tra xem prop có được truyền giá trị hay không trong Vue
+title: "Vue: kiểm tra prop truyền giá trị"
 date: 2021-03-04T16:10:03+07:00
 author: ansidev
 gravatar: a2ac3c4477e717c7fa15041d907e71fd

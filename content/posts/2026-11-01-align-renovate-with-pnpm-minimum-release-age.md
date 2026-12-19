@@ -2,7 +2,7 @@
 layout: doc
 outline: deep
 type: post
-title: Aligning Renovate with pnpm's minimumReleaseAge supply-chain policy
+title: Renovate + pnpm minimumReleaseAge policy
 date: 2026-11-01T12:30:00+07:00
 author: ansidev
 gravatar: a2ac3c4477e717c7fa15041d907e71fd
