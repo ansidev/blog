@@ -4,7 +4,7 @@
 
 **Purpose**: Bring every post page's document title within the 60-character search-display budget, with the post's main subject leading, without changing URLs, bodies, or any other page's title.
 **Users**: Readers who see the headline in search results, browser tabs and social cards; the site maintainer who needs the state to stay fixed.
-**Impact**: the over-budget `content/posts/*.md` frontmatter titles (28 on this branch's base, 29 on current main) are rewritten; `scripts/verify-titles.ts` gains post-title assertions; the deploy workflow runs the verifier after build. No render pipeline, theme, suffix, URL, or listing-page change.
+**Impact**: the 29 over-budget `content/posts/*.md` frontmatter titles are rewritten; `scripts/verify-titles.ts` gains post-title assertions; the existing deploy workflow test step runs the verifier after build. No render pipeline, theme, suffix, URL, listing-page, or workflow change.
 
 ### Goals
 
@@ -25,7 +25,7 @@
 
 - The authored `title` frontmatter of the posts whose rendered title exceeds 60 characters (28 on this branch's base, 29 on current main).
 - The post-page assertions added to the repository title verifier.
-- The wiring that makes the verifier run during deployment.
+- Confirming the existing post-build test step runs the verifier and gates deployment.
 
 ### Out of Boundary
 
@@ -67,34 +67,32 @@ graph LR
 
 - `.vitepress/config.ts` sets `title: siteTitle` and leaves `titleTemplate` at the default for posts; `transformPageData` only resolves listing routes; `transformHead` copies the resolved title into `og:title`/`twitter:title` and JSON-LD `headline`.
 - `scripts/verify-titles.ts` walks `dist/`, derives the suffix from `og:site_name`, and asserts listing-page composition, length ≤ 60, and build-wide title uniqueness.
-- `.github/workflows/deploy_to_netlify.yaml` builds with `ghacts/static-site` (`skip-test: true`) then deploys; no title check runs today.
+- `package.json` defines `test` as `pnpm verify:titles`; `.github/workflows/deploy_to_netlify.yaml` builds with `ghacts/static-site` and `skip-test: false`, which runs `pnpm test` after `pnpm build` and fails the job before `Deploy` when the verifier exits non-zero.
 
 ### Technology Stack
 
 | Layer | Choice / Version | Role in Feature | Notes |
 |-------|------------------|-----------------|-------|
-| Content | Markdown frontmatter | Authored post titles | 28 files edited |
+| Content | Markdown frontmatter | Authored post titles | 29 files edited |
 | Build | VitePress 2.0.0-alpha.16 | Composes `<title>` | Unchanged |
 | Verification | Node 24+/26, `node scripts/verify-titles.ts` | Post-title assertions | Extended existing script |
-| CI | GitHub Actions (`deploy_to_netlify.yaml`) | Runs verifier before Deploy | One new step |
+| CI | GitHub Actions (`deploy_to_netlify.yaml`) | Runs verifier after build before Deploy | Existing `test` step, no workflow change |
 
 ## File Structure Plan
 
 ### Directory Structure
 
 ```
-content/posts/                     # 28 post files: replace only the frontmatter title
+content/posts/                     # 29 post files: replace only the frontmatter title
 scripts/
 └── verify-titles.ts               # add post-page length/empty/bare-title assertions
-.github/workflows/
-└── deploy_to_netlify.yaml         # add post-build "verify titles" step
 ```
 
 ### Modified Files
 
-- `content/posts/<28 files>.md` — replace the `title:` frontmatter line with the approved short title (see Title Rewrite Map). No other line changes.
+- `content/posts/<29 files>.md` — replace the `title:` frontmatter line with the approved short title (see Title Rewrite Map). No other line changes.
 - `scripts/verify-titles.ts` — add a post-page section after the listing assertions; keep the existing duplicate-title check and listing assertions intact.
-- `.github/workflows/deploy_to_netlify.yaml` — add a `Verify post titles` step between `Build` and `Deploy` running `pnpm verify:titles`.
+- No workflow change: `.github/workflows/deploy_to_netlify.yaml` already sets `skip-test: false`, and `package.json` maps `test` to `pnpm verify:titles`.
 
 ## Components and Interfaces
 
@@ -102,12 +100,12 @@ scripts/
 |-----------|--------------|--------|--------------|------------------|-----------|
 | PostTitleContent | Content | Authored titles within budget | 1, 2, 3, 4 | VitePress compose | None |
 | TitleVerifier | Verification | Fails on over-budget/empty/bare post titles | 1, 3, 5 | built `dist/`, existing helpers | CLI exit code |
-| DeployWorkflow | CI | Gate deployment on verifier | 5 | `pnpm verify:titles`, build action | Job step |
+| DeployWorkflow | CI | Gate deployment on verifier | 5 | `pnpm test` → `pnpm verify:titles`, build action | Existing build-action test step |
 
 ### PostTitleContent
 
 **Responsibilities & Constraints**
-- Owns only the `title:` frontmatter value of the 28 listed posts.
+- Owns only the `title:` frontmatter value of the 29 listed posts.
 - Keeps the authored title ≤ 43 characters so the rendered title is ≤ 60.
 - Keys the title map on the file slug, so URLs are untouched.
 
@@ -131,16 +129,16 @@ scripts/
 ### DeployWorkflow
 
 **Responsibilities & Constraints**
-- Runs the verifier after `Build` and before `Deploy`.
-- Failing the step fails the job, preventing deployment.
+- Relies on the existing `ghacts/static-site` build action, which runs `pnpm build` then `pnpm test` (`pnpm verify:titles`) when `skip-test: false`.
+- A failing test step fails the Build job and skips `Deploy`.
 
 **Implementation Notes**
-- Step: `run: pnpm verify:titles`.
-- If pnpm is not on PATH after the build action, fall back to `node scripts/verify-titles.ts`.
+- No workflow file change is required; BLOG-11 already wired `test` to `pnpm verify:titles` and set `skip-test: false`.
+- Do not add a separate verifier step, which would run the same check twice.
 
 ## Title Rewrite Map
 
-Budget: authored ≤ 43 characters; rendered = authored + 17-character ` | ansidev's blog` ≤ 60. The `2021-01-28-fix-is-damaged-and-cant-be-opened-on-macos` row is the English twin added on current main after this branch's base; apply it when the branch is rebased so the new guard passes on the merge commit.
+Budget: authored ≤ 43 characters; rendered = authored + 17-character ` | ansidev's blog` ≤ 60. The `2021-01-28-fix-is-damaged-and-cant-be-opened-on-macos` row is the English twin merged from main before implementation, so all 29 rows are applied.
 
 | File | Old len | Old title | New title | New len | Rendered |
 |---|---|---|---|---|---|
@@ -182,13 +180,13 @@ Budget: authored ≤ 43 characters; rendered = authored + 17-character ` | ansid
 | 2.1–2.2 | Primary phrase leading, descriptive | PostTitleContent | Title map | Reviewed copy |
 | 3.1–3.3 | Accuracy, uniqueness, non-empty | TitleVerifier, PostTitleContent | Duplicate check, post assertions | Verification |
 | 4.1–4.4 | URLs, content, other pages, metadata parity | PostTitleContent | Unchanged slug/metadata | Composition |
-| 5.1–5.5 | Regression guard and deploy gate | TitleVerifier, DeployWorkflow | CLI exit code, workflow step | Verification, deploy gate |
+| 5.1–5.5 | Regression guard and deploy gate | TitleVerifier, DeployWorkflow | CLI exit code, existing `test` step | Verification, deploy gate |
 
 ## Testing Strategy
 
-- **Build + verify**: `pnpm build` then `pnpm verify:titles` exits 0; output reports all pages verified.
+- **Build + test**: `pnpm build` then `pnpm test` (alias of `pnpm verify:titles`) exits 0; output reports all pages verified.
 - **Negative check**: temporarily author one post title longer than 43 characters, rebuild, and confirm the verifier fails with the specific post path, then revert.
 - **Lint**: `pnpm lint:check` passes.
 - **Metadata parity spot check**: for a rewritten post, confirm `og:title` and `twitter:title` equal the document `<title>`.
-- **Preservation**: `git diff --stat` shows only the over-budget `title:` lines plus the two tooling files; no slug/URL or listing pages changed.
+- **Preservation**: `git diff --stat` shows only the over-budget `title:` lines plus `scripts/verify-titles.ts` and spec docs; no slug/URL, listing pages, or workflow changed.
 - **Unchanged pages**: confirm a few posts already within budget and all listing/about/product/project titles are byte-identical to before.
