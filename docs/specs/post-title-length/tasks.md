@@ -15,6 +15,7 @@ _Two responsibility boundaries: content (`content/posts/*.md`) and tooling (`scr
 - Task 1: 29 over-budget posts (branch rebased to main `05c866c`, which includes the English macOS twin). Only `title:` frontmatter lines changed; rendered titles verified ≤60 decoded, metadata parity intact, and all 28 unchanged post titles byte-identical. `&` renders as `&amp;` in raw HTML, so the verifier must decode HTML entities before counting characters (task 2).
 - Task 2: added post-page assertions (decoded code-point length ≤60, non-empty, not bare site title) and a post-page count in the report. Negative tests confirmed exit 1 with the post path for over-budget, empty and bare titles; clean build and `pnpm lint:check` pass.
 - Task 3: added `Verify post titles` step between `Build` and `Deploy` in `.github/workflows/deploy_to_netlify.yaml`, running `pnpm verify:titles` with `node scripts/verify-titles.ts` fallback. YAML parsed and step order confirmed.
+- Task 4: `pnpm build`, `pnpm verify:titles` (201 listing / 57 post / 86 indexed / 284 total) and `pnpm lint:check` all pass. Preservation: identical 284 page paths, 0 non-post title diffs, all 28 unchanged post titles byte-identical, og:title/twitter:title parity on all 29 rewritten posts. Smoke: preview served `/` and a rewritten post with HTTP 200.
 
 - [x] 2. (P) Add post-title assertions to the title verifier
   - In `scripts/verify-titles.ts`, after the listing-page assertions, select built pages whose path starts with `posts/`.
@@ -31,7 +32,7 @@ _Two responsibility boundaries: content (`content/posts/*.md`) and tooling (`scr
   - _Boundary: DeployWorkflow_
   - _Requirements: 5.5_
 
-- [ ] 4. Verify build, guard, lint and preservation
+- [x] 4. Verify build, guard, lint and preservation
   - Run `pnpm build` then `pnpm verify:titles`; both must succeed with no findings.
   - Run `pnpm lint:check`; it must pass.
   - Spot-check a rewritten post for `og:title` and `twitter:title` parity with the document title.
