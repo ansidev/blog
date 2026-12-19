@@ -14,6 +14,7 @@ _Two responsibility boundaries: content (`content/posts/*.md`) and tooling (`scr
 
 - Task 1: 29 over-budget posts (branch rebased to main `05c866c`, which includes the English macOS twin). Only `title:` frontmatter lines changed; rendered titles verified ≤60 decoded, metadata parity intact, and all 28 unchanged post titles byte-identical. `&` renders as `&amp;` in raw HTML, so the verifier must decode HTML entities before counting characters (task 2).
 - Task 2: added post-page assertions (decoded code-point length ≤60, non-empty, not bare site title) and a post-page count in the report. Negative tests confirmed exit 1 with the post path for over-budget, empty and bare titles; clean build and `pnpm lint:check` pass.
+- Task 3: added `Verify post titles` step between `Build` and `Deploy` in `.github/workflows/deploy_to_netlify.yaml`, running `pnpm verify:titles` with `node scripts/verify-titles.ts` fallback. YAML parsed and step order confirmed.
 
 - [x] 2. (P) Add post-title assertions to the title verifier
   - In `scripts/verify-titles.ts`, after the listing-page assertions, select built pages whose path starts with `posts/`.
@@ -23,7 +24,7 @@ _Two responsibility boundaries: content (`content/posts/*.md`) and tooling (`scr
   - _Boundary: TitleVerifier_
   - _Requirements: 1.3, 3.1, 3.3, 5.1, 5.2, 5.3, 5.4_
 
-- [ ] 3. Gate deployment on the title verifier
+- [x] 3. Gate deployment on the title verifier
   - Add a verification step between `Build` and `Deploy` in `.github/workflows/deploy_to_netlify.yaml` that runs `pnpm verify:titles` (fallback: `node scripts/verify-titles.ts`).
   - Done when: the workflow defines the step after Build and before Deploy, so a failing verifier fails the job and no deploy runs.
   - _Depends: 2_
