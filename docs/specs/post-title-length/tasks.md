@@ -13,8 +13,9 @@ _Two responsibility boundaries: content (`content/posts/*.md`) and tooling (`scr
 ## Implementation Notes
 
 - Task 1: 29 over-budget posts (branch rebased to main `05c866c`, which includes the English macOS twin). Only `title:` frontmatter lines changed; rendered titles verified ≤60 decoded, metadata parity intact, and all 28 unchanged post titles byte-identical. `&` renders as `&amp;` in raw HTML, so the verifier must decode HTML entities before counting characters (task 2).
+- Task 2: added post-page assertions (decoded code-point length ≤60, non-empty, not bare site title) and a post-page count in the report. Negative tests confirmed exit 1 with the post path for over-budget, empty and bare titles; clean build and `pnpm lint:check` pass.
 
-- [ ] 2. (P) Add post-title assertions to the title verifier
+- [x] 2. (P) Add post-title assertions to the title verifier
   - In `scripts/verify-titles.ts`, after the listing-page assertions, select built pages whose path starts with `posts/`.
   - Fail when a post document title is empty, equals the bare site title, or exceeds 60 characters counted as code points.
   - Preserve the existing listing-page assertions and the build-wide duplicate-title check.
