@@ -14,7 +14,7 @@
   - _Depends: 1_
   - _Requirements: 1.1, 1.2_
 
-- [ ] 2.2 (P) Add the Mermaid-only Markdown fence adapter
+- [x] 2.2 (P) Add the Mermaid-only Markdown fence adapter
   - Emit the design-defined `MermaidDiagram` tag with page-unique stable `id` and URI-encoded `graph` props for `mermaid` fences; this uses the design contract and does not require the component implementation to be complete.
   - Delegate other languages to the previously active fence renderer; posts without Mermaid keep the current path.
   - _Boundary: MarkdownFenceAdapter_

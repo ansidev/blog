@@ -179,6 +179,19 @@ const generateLlmsFiles = async (outDir: string) => {
 export default defineWithDefaultThemeConfig({
   srcDir: 'content',
   outDir: 'dist',
+  markdown: {
+    config(md) {
+      const defaultFence = md.renderer.rules.fence.bind(md.renderer.rules)
+      md.renderer.rules.fence = (tokens, idx, options, env, self) => {
+        const token = tokens[idx]
+        const language = token.info.trim().split(/\s+/, 1)[0]
+        if (language === 'mermaid') {
+          return `\n<MermaidDiagram id="mermaid-${idx}" graph="${encodeURIComponent(token.content)}"></MermaidDiagram>\n`
+        }
+        return defaultFence(tokens, idx, options, env, self)
+      }
+    },
+  },
   lang: 'en-US',
   cleanUrls: true,
   ignoreDeadLinks: true,
