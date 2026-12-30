@@ -35,7 +35,7 @@
   - _Depends: 3_
   - _Requirements: 1.1, 1.2_
 
-- [ ] 4.2 Verify non-Mermaid rendering is unchanged
+- [x] 4.2 Verify non-Mermaid rendering is unchanged
   - Check that an ordinary language fence retains its existing code presentation.
   - Check that a post without a Mermaid fence retains its existing rendering.
   - _Boundary: MarkdownFenceAdapter_
