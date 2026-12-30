@@ -7,7 +7,7 @@
   - _Requirements: 1.1, 1.2_
 
 - [ ] 2. Mermaid rendering
-- [ ] 2.1 (P) Build the client diagram component
+- [x] 2.1 (P) Build the client diagram component
   - Load Mermaid only after client mount and initialize it once with `startOnLoad: false` and strict security.
   - Valid source appears as rendered SVG; invalid source remains visible with a concise error and no raw stack.
   - _Boundary: MermaidDiagram_
