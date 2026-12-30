@@ -2,7 +2,7 @@
 layout: doc
 outline: deep
 type: post
-title: Using Secrets Safely in GitHub Actions for Fork Pull Requests
+title: GitHub Actions Secrets for Fork PRs
 date: 2026-12-30T15:00:00+07:00
 author: ansidev
 gravatar: a2ac3c4477e717c7fa15041d907e71fd
