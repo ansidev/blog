@@ -27,7 +27,7 @@
   - _Requirements: 1.1, 1.2, 2.2_
 
 - [ ] 4. Validate Mermaid rendering and existing-post regressions
-- [ ] 4.1 Verify Mermaid rendering and build compatibility
+- [x] 4.1 Verify Mermaid rendering and build compatibility
   - Build the site using the VitePress alpha version and inspect a rendered page in a browser.
   - Verify valid source renders as SVG, two diagrams render independently, and invalid source stays visible with a concise error and no raw stack.
   - Confirm Mermaid loads only after client mount, uses strict security, and automatic page scanning is disabled.
