@@ -1,64 +1,18 @@
 <script lang="ts">
-type Mermaid = typeof import('mermaid').default
+type Pele = typeof import('pele')
 
-let mermaidPromise: Promise<Mermaid> | undefined
-let renderQueue: Promise<void> = Promise.resolve()
+let pelePromise: Promise<Pele> | undefined
 
-function getMermaid(): Promise<Mermaid> {
-  if (!mermaidPromise) {
-    mermaidPromise = import('mermaid').then(({ default: mermaid }) => mermaid)
+function getPele(): Promise<Pele> {
+  if (!pelePromise) {
+    pelePromise = import('pele')
   }
-  return mermaidPromise
+  return pelePromise
 }
 
-function getThemeVariables(): Record<string, string> {
-  const styles = getComputedStyle(document.documentElement)
-  return {
-    background: styles.getPropertyValue('--vp-c-bg-soft').trim(),
-    primaryColor: styles.getPropertyValue('--vp-c-bg').trim(),
-    primaryTextColor: styles.getPropertyValue('--vp-c-text-1').trim(),
-    primaryBorderColor: styles.getPropertyValue('--vp-c-brand-1').trim(),
-    lineColor: styles.getPropertyValue('--vp-c-text-2').trim(),
-    secondaryColor: styles.getPropertyValue('--vp-c-bg-alt').trim(),
-    secondaryTextColor: styles.getPropertyValue('--vp-c-text-1').trim(),
-    secondaryBorderColor: styles.getPropertyValue('--vp-c-brand-2').trim(),
-    tertiaryColor: styles.getPropertyValue('--vp-c-bg-elv').trim(),
-    tertiaryTextColor: styles.getPropertyValue('--vp-c-text-1').trim(),
-    tertiaryBorderColor: styles.getPropertyValue('--vp-c-divider').trim(),
-    mainBkg: styles.getPropertyValue('--vp-c-bg').trim(),
-    nodeBorder: styles.getPropertyValue('--vp-c-brand-1').trim(),
-    clusterBkg: styles.getPropertyValue('--vp-c-bg-alt').trim(),
-    clusterBorder: styles.getPropertyValue('--vp-c-divider').trim(),
-    edgeLabelBackground: styles.getPropertyValue('--vp-c-bg').trim(),
-    titleColor: styles.getPropertyValue('--vp-c-text-1').trim(),
-    pie1: styles.getPropertyValue('--vp-c-brand-1').trim(),
-    pie2: styles.getPropertyValue('--vp-c-brand-2').trim(),
-    pie3: styles.getPropertyValue('--vp-c-brand-3').trim(),
-    pieSectionTextColor: styles.getPropertyValue('--vp-c-text-1').trim(),
-    pieLegendTextColor: styles.getPropertyValue('--vp-c-text-1').trim(),
-    pieStrokeColor: styles.getPropertyValue('--vp-c-bg-soft').trim(),
-    pieStrokeWidth: '2px',
-    fontFamily: styles.getPropertyValue('--vp-font-family-base').trim(),
-  }
-}
-
-function renderDiagram(id: string, source: string): Promise<string> {
-  const result = renderQueue.then(async () => {
-    const mermaid = await getMermaid()
-    mermaid.initialize({
-      startOnLoad: false,
-      securityLevel: 'strict',
-      theme: 'base',
-      themeVariables: getThemeVariables(),
-    })
-    await mermaid.parse(source)
-    return (await mermaid.render(`${id}-svg`, source)).svg
-  })
-  renderQueue = result.then(
-    () => undefined,
-    () => undefined,
-  )
-  return result
+async function renderDiagram(source: string): Promise<string> {
+  const { render } = await getPele()
+  return render(source).svg
 }
 </script>
 
@@ -102,7 +56,7 @@ async function render() {
   svg.value = ''
   renderFailed.value = false
   try {
-    svg.value = await renderDiagram(props.id, source)
+    svg.value = await renderDiagram(source)
   } catch {
     renderFailed.value = true
   }
@@ -133,6 +87,15 @@ watch(isDark, render)
 
 <style scoped>
 .mermaid-diagram {
+  --pele-bg: var(--vp-c-bg-soft);
+  --pele-fg: var(--vp-c-text-1);
+  --pele-muted: var(--vp-c-text-2);
+  --pele-line: var(--vp-c-text-1);
+  --pele-surface: var(--vp-c-bg);
+  --pele-surface-alt: var(--vp-c-bg-alt);
+  --pele-border: var(--vp-c-divider);
+  --pele-accent: var(--vp-c-brand-1);
+  --pele-font: var(--vp-font-family-base);
   margin: 1.75rem 0;
   padding: clamp(1rem, 3vw, 1.5rem);
   overflow-x: auto;
