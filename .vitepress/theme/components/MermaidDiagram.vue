@@ -67,6 +67,8 @@ import { useData } from 'vitepress'
 import { onMounted, ref, watch } from 'vue'
 
 const props = defineProps<{ id: string; graph: string }>()
+const diagram = ref<HTMLElement>()
+const zoom = ref(1)
 const { isDark } = useData()
 const source = decodeSource(props.graph)
 const svg = ref('')
@@ -77,6 +79,22 @@ function decodeSource(graph: string): string {
     return decodeURIComponent(graph)
   } catch {
     return graph
+  }
+}
+
+function setZoom(nextZoom: number) {
+  zoom.value = Math.min(3, Math.max(0.5, nextZoom))
+}
+
+function zoomByWheel(event: WheelEvent) {
+  setZoom(zoom.value * (event.deltaY < 0 ? 1.1 : 0.9))
+}
+
+function toggleFullscreen() {
+  if (document.fullscreenElement === diagram.value) {
+    void document.exitFullscreen()
+  } else {
+    void diagram.value?.requestFullscreen()
   }
 }
 
@@ -95,8 +113,16 @@ watch(isDark, render)
 </script>
 
 <template>
-  <div :id="id" class="mermaid-diagram">
-    <div v-if="svg" class="mermaid-diagram__svg" v-html="svg" />
+  <div ref="diagram" :id="id" class="mermaid-diagram">
+    <div class="mermaid-diagram__controls" aria-label="Diagram controls">
+      <button type="button" aria-label="Zoom out" @click="setZoom(zoom / 1.2)">−</button>
+      <span aria-live="polite">{{ Math.round(zoom * 100) }}%</span>
+      <button type="button" aria-label="Zoom in" @click="setZoom(zoom * 1.2)">+</button>
+      <button type="button" aria-label="Toggle fullscreen" @click="toggleFullscreen">⛶</button>
+    </div>
+    <div v-if="svg" class="mermaid-diagram__svg" @wheel.prevent="zoomByWheel">
+      <div :style="{ transform: `scale(${zoom})` }" v-html="svg" />
+    </div>
     <div v-else-if="renderFailed" class="mermaid-diagram__error" role="alert">
       <p>Diagram could not be rendered.</p>
       <pre>{{ source }}</pre>
@@ -115,10 +141,48 @@ watch(isDark, render)
   background: var(--vp-c-bg-soft);
 }
 
+.mermaid-diagram__controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.mermaid-diagram__controls button {
+  min-width: 2rem;
+  min-height: 2rem;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 0.375rem;
+  color: var(--vp-c-text-1);
+  background: var(--vp-c-bg);
+  cursor: pointer;
+}
+
+.mermaid-diagram__controls span {
+  min-width: 3ch;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+.mermaid-diagram:fullscreen {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
 .mermaid-diagram__svg {
   display: flex;
   justify-content: center;
-  overflow-x: auto;
+  overflow: auto;
+}
+
+.mermaid-diagram__svg > div {
+  flex: none;
+  transform-origin: top center;
 }
 
 .mermaid-diagram__svg :deep(svg) {
