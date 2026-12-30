@@ -23,6 +23,7 @@ import { onMounted, ref, watch } from 'vue'
 const props = defineProps<{ id: string; graph: string }>()
 const diagram = ref<HTMLElement>()
 const zoom = ref(1)
+const pan = ref({ x: 0, y: 0 })
 const { isDark } = useData()
 const source = decodeSource(props.graph)
 const svg = ref('')
@@ -40,8 +41,58 @@ function setZoom(nextZoom: number) {
   zoom.value = Math.min(3, Math.max(0.5, nextZoom))
 }
 
+function fitToView() {
+  const viewport = diagram.value?.querySelector('.mermaid-diagram__svg')
+  const svgElement = viewport?.querySelector('svg')
+  if (!viewport || !svgElement) return
+
+  const bounds = svgElement.getBBox()
+  if (!bounds.width || !bounds.height) return
+
+  const scale = Math.min(3, viewport.clientWidth / bounds.width, viewport.clientHeight / bounds.height)
+  zoom.value = scale
+  pan.value = { x: 0, y: Math.max(0, (viewport.clientHeight - bounds.height * scale) / 2) }
+}
+
 function zoomByWheel(event: WheelEvent) {
   setZoom(zoom.value * (event.deltaY < 0 ? 1.1 : 0.9))
+}
+
+function startPan(event: PointerEvent) {
+  if (event.button !== 0 || (event.target as HTMLElement).closest('a, button')) return
+
+  const viewport = event.currentTarget as HTMLElement
+  const startX = event.clientX
+  const startY = event.clientY
+  const startPan = pan.value
+  viewport.setPointerCapture(event.pointerId)
+
+  function move(event: PointerEvent) {
+    if (!(event.buttons & 1)) {
+      stop()
+      return
+    }
+
+    pan.value = {
+      x: startPan.x + event.clientX - startX,
+      y: startPan.y + event.clientY - startY,
+    }
+  }
+
+  function stop() {
+    viewport.removeEventListener('pointermove', move)
+    viewport.removeEventListener('pointerup', stop)
+    viewport.removeEventListener('pointercancel', stop)
+    viewport.removeEventListener('lostpointercapture', stop)
+    if (viewport.hasPointerCapture(event.pointerId)) {
+      viewport.releasePointerCapture(event.pointerId)
+    }
+  }
+
+  viewport.addEventListener('pointermove', move)
+  viewport.addEventListener('pointerup', stop)
+  viewport.addEventListener('pointercancel', stop)
+  viewport.addEventListener('lostpointercapture', stop)
 }
 
 function toggleFullscreen() {
@@ -72,10 +123,16 @@ watch(isDark, render)
       <button type="button" aria-label="Zoom out" @click="setZoom(zoom / 1.2)">−</button>
       <span aria-live="polite">{{ Math.round(zoom * 100) }}%</span>
       <button type="button" aria-label="Zoom in" @click="setZoom(zoom * 1.2)">+</button>
+      <button type="button" aria-label="Zoom to fit" @click="fitToView">Fit</button>
       <button type="button" aria-label="Toggle fullscreen" @click="toggleFullscreen">⛶</button>
     </div>
-    <div v-if="svg" class="mermaid-diagram__svg" @wheel.prevent="zoomByWheel">
-      <div :style="{ transform: `scale(${zoom})` }" v-html="svg" />
+    <div
+      v-if="svg"
+      class="mermaid-diagram__svg"
+      @wheel.prevent="zoomByWheel"
+      @pointerdown="startPan"
+    >
+      <div :style="{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }" v-html="svg" />
     </div>
     <div v-else-if="renderFailed" class="mermaid-diagram__error" role="alert">
       <p>Diagram could not be rendered.</p>
@@ -130,17 +187,31 @@ watch(isDark, render)
 
 .mermaid-diagram:fullscreen {
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  height: 100%;
+  height: 100vh;
+  height: 100dvh;
   margin: 0;
   border: 0;
   border-radius: 0;
+}
+
+.mermaid-diagram:fullscreen .mermaid-diagram__svg {
+  flex: 1;
+  min-height: 0;
 }
 
 .mermaid-diagram__svg {
   display: flex;
   justify-content: center;
   overflow: auto;
+  cursor: grab;
+  touch-action: none;
+}
+
+.mermaid-diagram__svg:active {
+  cursor: grabbing;
 }
 
 .mermaid-diagram__svg > div {
