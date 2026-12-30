@@ -20,7 +20,7 @@
   - _Boundary: MarkdownFenceAdapter_
   - _Requirements: 1.1, 2.1, 2.2_
 
-- [ ] 3. Register the diagram component in the theme
+- [x] 3. Register the diagram component in the theme
   - Register the local diagram component under the exact name emitted by the Markdown adapter.
   - The theme's `enhanceApp` registers `MermaidDiagram`; no other theme component registrations change.
   - _Depends: 2.1, 2.2_
