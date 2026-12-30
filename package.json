@@ -20,6 +20,9 @@
     "test": "pnpm verify:titles",
     "verify:titles": "node scripts/verify-titles.ts"
   },
+  "dependencies": {
+    "mermaid": "12.3.0"
+  },
   "devDependencies": {
     "@ansidev-oss/vitepress-theme-ansidev": "^1.4.0",
     "@biomejs/biome": "^2.4.4",
