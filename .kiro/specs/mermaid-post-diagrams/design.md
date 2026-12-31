@@ -2,51 +2,55 @@
 
 ## Overview
 
-This feature lets readers see Mermaid diagrams rendered inside Markdown posts. It changes VitePress's post rendering path only for fences tagged `mermaid`; ordinary code fences keep the existing renderer. Mermaid is loaded in the browser when a Mermaid component mounts, so posts without diagrams do not need to render or initialize diagrams.
+This feature renders lower-case `mermaid` fences in blog posts as diagrams. Readers can zoom each rendered diagram, view the current scale, and toggle fullscreen. A failed diagram render leaves its source visible with a concise error. The Mermaid guide documents these supported behaviors and uses examples that the site can render.
+
+Ordinary code fences continue through VitePress's existing renderer. Posts without Mermaid fences retain the existing rendering path.
 
 ### Goals
-- Render valid `mermaid` fenced blocks as diagrams.
-- Keep original source visible with a concise error when rendering fails.
-- Preserve existing presentation for other code fences and posts without Mermaid blocks.
+- Render supported Mermaid fences and preserve source on rendering failure.
+- Provide zoom and fullscreen controls with a bounded scale from 50% through 300%.
+- Keep the Mermaid guide's examples and claims aligned with the rendered behavior.
+- Preserve the existing presentation of non-Mermaid fences and Mermaid-free posts.
 
 ### Non-Goals
-- Rendering user-submitted or otherwise untrusted Markdown.
-- Supporting fence aliases or diagram languages other than `mermaid`.
-- Editing post content or adding diagram authoring tools.
-- Fullscreen, zoom, pan, or export controls.
+- Rendering user-submitted Markdown or supporting other diagram languages and fence aliases.
+- Diagram authoring, pan, or export controls.
+- Editing post content unrelated to Mermaid behavior.
 
 ## Boundary Commitments
 
 ### This Spec Owns
-- Recognition and conversion of `mermaid` fences in the VitePress Markdown pipeline.
-- Client-side rendering of Mermaid source and user-visible render failure behavior.
-- Registration of the local diagram component in the existing VitePress theme.
+- Recognition and conversion of lower-case `mermaid` fences in blog post Markdown.
+- Client-side Mermaid rendering, source-preserving failure output, zoom, scale display, and fullscreen behavior.
+- Registration of the local diagram component in the existing theme.
+- Accuracy of the Mermaid guide's examples and feature claims.
 
 ### Out of Boundary
-- Non-Mermaid fence rendering and general post layout.
-- Plain-text `llms` files generated with Markdown rendering disabled.
-- User-generated Markdown, Mermaid click callbacks, HTML labels, and diagram authoring workflows.
+- Rendering of other fenced languages and general post layout.
+- User-generated Markdown and plain-text `llms` output.
+- Mermaid features beyond rendering, zoom, and fullscreen, including authoring, pan, export, HTML labels, and click callbacks.
 
 ### Allowed Dependencies
-- VitePress's existing Markdown-It configuration hook and the renderer it provides.
-- The existing Vue and Ansidev theme dependencies.
-- The `mermaid` npm package, initialized with its default strict security level.
+- VitePress's Markdown-It configuration hook and prior fence renderer.
+- Existing Vue and Ansidev theme dependencies.
+- Mermaid `12.3.0`, initialized with strict security.
+- The browser Fullscreen API for the component's fullscreen control.
 
 ### Revalidation Triggers
-- A change to the emitted Mermaid component tag or its `id`/`graph` props.
-- A change to the Mermaid initialization or security configuration.
-- A VitePress upgrade that changes Markdown configuration, custom component compilation, SSR, or client hydration behavior.
+- Changes to the emitted `MermaidDiagram` tag or its `id` and `graph` props.
+- Changes to Mermaid initialization, security configuration, scale limits, or fullscreen behavior.
+- A VitePress upgrade that changes Markdown configuration, component compilation, SSR, or hydration behavior.
 
 ## Architecture
 
 ### Existing Architecture Analysis
-- `.vitepress/config.ts` calls `defineWithDefaultThemeConfig`, sets `srcDir: 'content'`, and currently has no `markdown` configuration. It already configures a Vite plugin for RSS.
-- `.vitepress/theme/index.ts` extends the Ansidev theme and registers local Vue components through `enhanceApp`.
-- Post Markdown is compiled by VitePress. A separate loader creates `llms` text files with `render: false`, outside the rendered-page path.
+- `.vitepress/config.ts` owns VitePress configuration and intercepts only the lower-case `mermaid` language token. It delegates all other fences to the renderer that was active before the adapter was installed.
+- `.vitepress/theme/index.ts` extends the existing theme and registers local Vue components through `enhanceApp`.
+- `.vitepress/theme/components/MermaidDiagram.vue` dynamically loads Mermaid on the client, renders the source, and owns diagram-specific state and controls.
+- The Mermaid guide is a post under `content/posts/`. The `llms` loader uses `render: false` and remains outside this rendered-page feature.
 
 ### Architecture Pattern & Boundary Map
-
-**Selected pattern:** a narrow Markdown fence adapter plus a browser-only Vue component. The adapter owns classification and preservation of default fences; the component owns diagram rendering and render errors. The theme only registers the component.
+**Selected pattern:** narrow Markdown fence adapter plus one client-side Vue component. The post is the user-facing documentation surface; it does not own rendering behavior.
 
 ```mermaid
 graph LR
@@ -54,59 +58,49 @@ graph LR
   FenceAdapter -->|mermaid fence| DiagramComponent
   FenceAdapter -->|other fence| DefaultRenderer
   DiagramComponent --> Mermaid
+  DiagramComponent --> BrowserFullscreen
   Theme --> DiagramComponent
 ```
 
-**Existing patterns preserved:** VitePress configuration remains in `.vitepress/config.ts`; local components remain registered by the existing theme's `enhanceApp` method.
+The adapter owns fence classification and default-renderer delegation. The component owns diagram rendering, error fallback, scale state, and fullscreen state. The theme only registers the component.
 
 ### Technology Stack
 
 | Layer | Choice / Version | Role in Feature | Notes |
 |-------|------------------|-----------------|-------|
-| Site renderer | VitePress `2.0.0-alpha.16` | Markdown compilation, Vue component rendering, and site build | Existing dependency; verify the alpha's Markdown and hydration behavior with a build |
-| Markdown extension | VitePress-provided Markdown-It instance | Recognize Mermaid fences and delegate other fences | No separate Markdown-It package required |
-| Client component | Existing Vue `3.5.44` dependency | Render the diagram and expose source/error state | Load Mermaid only after client mount |
-| Diagram renderer | `mermaid` `12.3.0` | Convert Mermaid source to SVG | Initialize once in strict security mode |
-| Build runtime | Node.js 24 in deploy workflow | Build the static site | Satisfies Mermaid v12's documented Node requirement |
+| Site renderer | VitePress `2.0.0-alpha.16` | Markdown compilation and page rendering | Existing dependency; build and rendered-page checks cover alpha integration |
+| Markdown extension | VitePress-provided Markdown-It instance | Mermaid-only fence handling | Other fence tokens go to the saved renderer |
+| Client component | Vue `3.5.44` | Diagram display and controls | Existing theme registration pattern |
+| Diagram renderer | Mermaid `12.3.0` | Convert diagram source to SVG | Dynamically loaded; strict security |
+| Browser API | Fullscreen API | Toggle a diagram's fullscreen presentation | Used only after a reader activates the control |
 
 ## File Structure Plan
 
-### New Files
-- `.vitepress/theme/components/MermaidDiagram.vue` — accepts the encoded diagram source, performs client rendering, and displays the source with a concise error if rendering fails.
-
 ### Modified Files
-- `package.json` — add the Mermaid runtime dependency.
-- `pnpm-lock.yaml` — lock the Mermaid dependency graph.
-- `.vitepress/config.ts` — install a fence rule that handles only `mermaid` and delegates other languages to the existing fence renderer.
-- `.vitepress/theme/index.ts` — register `MermaidDiagram` with the same theme component registration used by existing local components.
+- `.vitepress/config.ts` — handle only `mermaid` fences and delegate other fences unchanged.
+- `.vitepress/theme/components/MermaidDiagram.vue` — render Mermaid source, show failure fallback, and provide zoom and fullscreen controls.
+- `.vitepress/theme/index.ts` — register the component emitted by the Markdown adapter.
+- `content/posts/2026-12-30-using-mermaid-diagrams-in-blog-posts.md` — keep examples valid and explain the supported controls and ordinary fence behavior.
+- `.kiro/specs/mermaid-post-diagrams/requirements.md` — state user-visible behavior and boundaries.
+- `.kiro/specs/mermaid-post-diagrams/design.md` — define component responsibilities and integration contracts.
+- `.kiro/specs/mermaid-post-diagrams/tasks.md` — provide executable implementation and validation work aligned with the requirements.
 
 ## Components and Interfaces
 
 | Component | Domain/Layer | Intent | Req Coverage | Key Dependencies (P0/P1) | Contracts |
 |-----------|--------------|--------|--------------|--------------------------|-----------|
-| MarkdownFenceAdapter | VitePress configuration | Convert only Mermaid fences into a component tag and preserve the default fence path | 1.1, 2.1, 2.2 | VitePress Markdown-It (P0), MermaidDiagram (P0) | Fence renderer output |
-| MermaidDiagram | Client presentation | Render source to SVG or show source and a concise failure message | 1.1, 1.2 | Mermaid (P0), Vue (P0) | Vue props |
-| Theme registration | Existing theme | Make the local diagram component available to compiled post content | 1.1, 1.2 | MermaidDiagram (P0), Vue app (P0) | Component registration |
+| MarkdownFenceAdapter | VitePress configuration | Convert only Mermaid fences and preserve default fence handling | 1.1, 2.1, 2.2, 4.1 | Markdown-It renderer (P0), MermaidDiagram (P0) | Fence output |
+| MermaidDiagram | Client presentation | Render one diagram and own error and inspection controls | 1.1, 1.2, 3.1, 3.2, 3.3 | Vue (P0), Mermaid (P0), Fullscreen API (P1) | Vue props and local state |
+| Theme registration | Existing theme | Expose the local component to compiled post content | 1.1, 1.2 | MermaidDiagram (P0) | Component name |
+| Mermaid guide | Post content | Show valid examples and explain supported behavior | 4.1, 4.2 | Rendered post path (P0) | User-facing prose and examples |
 
-### Markdown Integration
+### MarkdownFenceAdapter
+- Reads the first token from a fence's info string and handles it only when it equals lower-case `mermaid`.
+- Emits `MermaidDiagram` with a page-local stable ID and URI-encoded diagram source.
+- Calls the previously active fence renderer with the original tokens and arguments for every other language.
+- Does not treat `mmd` or untagged source as Mermaid.
 
-| Field | Detail |
-|-------|--------|
-| Intent | Intercept only `mermaid` fences and preserve VitePress's renderer for all other fence languages. |
-| Requirements | 1.1, 2.1, 2.2 |
-| Dependencies | VitePress Markdown-It instance; registered MermaidDiagram component. |
-
-**Contract:** The handler examines the first language token in a fence's info string. For `mermaid`, it emits the local component tag with a page-unique stable `id` and URI-encoded source. For every other language, it invokes the renderer rule that was active before installation with the original token and render arguments. It does not recognize `mmd` or infer a diagram from untagged source.
-
-### MermaidDiagram Component
-
-| Field | Detail |
-|-------|--------|
-| Intent | Render one Mermaid source block in the browser and keep its source available when rendering fails. |
-| Requirements | 1.1, 1.2 |
-| Dependencies | Vue; dynamically loaded Mermaid package. |
-
-**Props contract:**
+### MermaidDiagram
 
 ```typescript
 interface MermaidDiagramProps {
@@ -115,36 +109,36 @@ interface MermaidDiagramProps {
 }
 ```
 
-**Responsibilities & Constraints**
-- Decode `graph` and load Mermaid only from the client mount lifecycle; do not call Mermaid during server rendering.
-- Initialize Mermaid once with `startOnLoad: false` and `securityLevel: 'strict'`.
-- Render with the supplied unique ID and display the generated SVG on success.
-- On a render failure, display a concise generic error and the original source as escaped text; do not expose a stack trace or raw error details.
-- Do not use Mermaid's `loose` security mode or enable click callbacks or HTML labels.
-
-**Implementation Notes**
-- **Integration**: `.vitepress/theme/index.ts` registers this component under the same name emitted by the Markdown adapter.
-- **Validation**: Check valid and invalid Mermaid blocks, multiple Mermaid blocks in one post, a non-Mermaid code fence, a post without Mermaid, and the production site build.
-- **Risks**: VitePress alpha behavior is not established by current documentation alone; the build and rendered-page check are required before accepting implementation.
+- Decodes the source and loads Mermaid from the client mount path; Mermaid is not invoked during server rendering.
+- Renders the source as SVG using strict security and the current VitePress theme variables.
+- On parse, import, or render failure, keeps the source visible as escaped text and shows a concise generic error.
+- Owns the displayed scale. Button and wheel interactions update the scale, which remains between 0.5 and 3.0 and is shown as a percentage.
+- Uses the browser Fullscreen API to enter or exit fullscreen for the diagram container.
+- Queues Mermaid render calls so diagram instances do not initialize or render concurrently.
 
 ## Requirements Traceability
 
 | Requirement | Summary | Components | Interfaces | Flows |
 |-------------|---------|------------|------------|-------|
-| 1.1 | Render valid Mermaid fences as diagrams | MarkdownFenceAdapter, MermaidDiagram, Theme registration | Fence renderer output; Vue props | Post Markdown to Mermaid SVG |
-| 1.2 | Preserve source and show concise error on failure | MermaidDiagram | Vue props | Mermaid render failure |
-| 2.1 | Preserve other fenced code presentation | MarkdownFenceAdapter | Saved default fence renderer | Other fence to default renderer |
-| 2.2 | Preserve posts without Mermaid blocks | MarkdownFenceAdapter, Theme registration | Existing VitePress rendering path | No Mermaid component is mounted |
+| 1.1 | Render valid Mermaid fences | MarkdownFenceAdapter, MermaidDiagram, Theme registration | Fence output; Vue props | Post Markdown to SVG |
+| 1.2 | Preserve source and show an error on failure | MermaidDiagram | Vue props and render state | Render failure fallback |
+| 2.1 | Preserve other code fences | MarkdownFenceAdapter | Saved default fence renderer | Non-Mermaid fence delegation |
+| 2.2 | Preserve Mermaid-free posts | MarkdownFenceAdapter, Theme registration | Existing VitePress path | No diagram component mount |
+| 3.1 | Adjust zoom and display percentage | MermaidDiagram | Local scale state | Button or wheel input |
+| 3.2 | Bound diagram scale from 50% to 300% | MermaidDiagram | Local scale invariant | Scale clamping |
+| 3.3 | Toggle fullscreen | MermaidDiagram | Browser Fullscreen API | Control activation |
+| 4.1 | Keep Mermaid guide examples renderable | Mermaid guide, MarkdownFenceAdapter, MermaidDiagram | Post Markdown | Guide example rendering |
+| 4.2 | Keep guide claims aligned with controls and code fences | Mermaid guide | User-facing prose | Guide content review |
 
 ## Error Handling
 
-If dynamic import, parsing, or diagram rendering fails, the component remains usable: it shows the original diagram source as text and a concise generic error. Mermaid's raw exception is not shown. Failure handling stays local to the diagram component and does not fail rendering of the rest of the post.
+If dynamic import, parsing, or SVG rendering fails, the component shows the original source as escaped text with a concise generic error. It does not expose raw exception details, and a diagram failure does not hide the rest of the post. Fullscreen API failures are not converted into diagram render failures.
 
 ## Testing Strategy
 
-- Verify a valid Mermaid fence becomes a rendered diagram in a post.
-- Verify invalid Mermaid source remains visible as text with a concise error and does not hide the rest of the post.
-- Verify two Mermaid fences in one post render independently with unique IDs.
-- Verify a non-Mermaid fence retains VitePress's existing code presentation.
-- Verify a post without Mermaid retains its existing rendering.
-- Run the production VitePress build to check the Markdown extension, client component registration, and SSR/hydration boundary against VitePress `2.0.0-alpha.16`.
+- Build the site and inspect the Mermaid guide in a browser to verify that supported Mermaid examples render as SVG.
+- Verify invalid Mermaid source remains visible with a concise error while surrounding post content remains available.
+- Verify multiple Mermaid blocks render independently.
+- Verify zoom buttons and wheel input update the percentage, clamp at 50% and 300%, and fullscreen toggles the selected diagram.
+- Verify an ordinary language fence retains its existing code presentation and a Mermaid-free post retains its existing rendering.
+- Review the Mermaid guide's examples and prose against the supported fence, zoom, fullscreen, error, and ordinary-code behavior.

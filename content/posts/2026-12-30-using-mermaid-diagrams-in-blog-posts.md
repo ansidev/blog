@@ -28,7 +28,7 @@ flowchart LR
   post --> reader[Reader sees the diagram]
 ```
 
-The fence label matters: use `mermaid` exactly. The diagram source goes between the opening and closing fences, just like other fenced code in Markdown.
+The fence label matters: use the lower-case language name `mermaid` exactly. The diagram source goes between the opening and closing fences, just like other fenced code in Markdown. The blog renders these supported fences as diagrams; other language labels are passed through to the normal code renderer.
 
 ## Show interactions with a sequence diagram
 
@@ -73,7 +73,11 @@ The same fenced-block approach works for other Mermaid diagram types, such as cl
 
 A Mermaid diagram is text in your Markdown file, so you can edit it alongside the surrounding explanation. Keep the source simple, use descriptive labels, and introduce the point of the diagram in prose. Readers should understand why they are looking at it before they have to parse its details.
 
-Only a code fence labeled `mermaid` is treated as a diagram. Other fences keep their normal code presentation. For example, `mmd` is not an alias:
+Use the controls above a rendered diagram to zoom in or out, or scroll over the diagram to adjust its scale. The current scale appears as a percentage and stays between 50% and 300%. The fullscreen button toggles that diagram between its normal and fullscreen view.
+
+If a Mermaid diagram cannot be rendered, its source stays visible with a short error message so you can still read and fix it.
+
+Only a code fence labeled `mermaid` is treated as a diagram. Other fences keep their normal code presentation. For example, `mmd` is not a supported alias:
 
 ```mmd
 graph LR
